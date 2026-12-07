@@ -17,7 +17,6 @@ html{scroll-behavior:smooth}
 body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.9;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
 
-/* هیرو */
 .hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;background:radial-gradient(ellipse at 50% 0%,#2a2214 0%,var(--bg) 65%)}
 .eyebrow{letter-spacing:.4em;color:var(--gold);font-size:.85rem;font-family:'Cormorant Garamond',Georgia,serif}
 .hero h1{font-weight:300;font-size:clamp(2.8rem,8vw,5.5rem);margin:.4rem 0;line-height:1.5}
@@ -25,14 +24,12 @@ img{display:block;max-width:100%;height:auto}
 .btn-outline{display:inline-block;margin-top:2.2rem;padding:.8rem 2.4rem;border:1px solid var(--gold);color:var(--gold);text-decoration:none;transition:background .3s,color .3s}
 .btn-outline:hover{background:var(--gold);color:#000}
 
-/* بخش‌ها */
 section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
 .title{text-align:center;margin-bottom:3.5rem}
 .title h2{font-weight:300;font-size:2.2rem}
 .title span{display:block;width:50px;height:1px;background:var(--gold);margin:1rem auto 0}
 .muted{color:var(--muted);font-size:.9rem}
 
-/* درباره */
 .about{display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
 .portrait{width:270px;height:340px;margin:1rem;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;box-shadow:0 15px 40px -25px rgba(0,0,0,.9)}
 .portrait img{width:100%;height:100%;object-fit:cover}
@@ -41,7 +38,6 @@ section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
 .about-text h3{font-weight:400;font-size:1.9rem;margin-bottom:.8rem}
 .about-text p{color:var(--muted)}
 
-/* گالری */
 .grid{columns:1;column-gap:1.6rem}
 @media(min-width:640px){.grid{columns:2}}
 @media(min-width:1000px){.grid{columns:3}}
@@ -132,7 +128,6 @@ section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
 
 .empty{text-align:center;color:var(--muted);padding:3rem 0;column-span:all}
 
-/* Lightbox */
 .lightbox{
   position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:100;
   display:flex;align-items:center;justify-content:center;padding:2rem;
@@ -194,150 +189,11 @@ footer{text-align:center;color:var(--muted);padding:3rem 1rem;border-top:1px sol
 </div>
 
 <script>
-const BRANCH = 'main';
+/* ================= تنظیمات ================= */
+const BRANCH = 'main';          // اگر شاخه اصلی master است، به 'master' تغییر دهید
 const MAX = 50;
-const OWNER = location.hostname.split('.')[0];
-const repoPart = location.pathname.split('/').filter(Boolean)[0];
-const REPO = repoPart || (OWNER + '.github.io');
-const IMG = /\.(jpe?g|png|webp|gif|avif)$/i;
-const SKIP = /^(favicon|apple-touch-icon|og-image|icon|logo)\./i;
-const CACHE_KEY = 'gallery_cache_v1';
+/* ========================================== */
 
-const $ = id => document.getElementById(id);
-let works = [];
-let current = 0;
-let rendered = false;
-
-function enc(p){return String(p).split('/').map(encodeURIComponent).join('/')}
-
-function loadCache(){
-  try{
-    const raw = sessionStorage.getItem(CACHE_KEY);
-    if(!raw) return null;
-    const c = JSON.parse(raw);
-    if(!c || !Array.isArray(c.works) || !c.works.length) return null;
-    return c;
-  }catch(e){return null}
-}
-function saveCache(r){
-  try{sessionStorage.setItem(CACHE_KEY,JSON.stringify({works:r.works||[],portrait:r.portrait||null}))}catch(e){}
-}
-
-function parseFiles(files){
-  let portrait = null;
-  const items = [];
-  for(let i=0;i<files.length;i++){
-    const f = files[i];
-    if(f.type !== 'file' || !IMG.test(f.name) || SKIP.test(f.name)) continue;
-    if(/^artist\./i.test(f.name)){portrait = f.name; continue;}
-    const base = f.name.replace(/\.[^.]+$/,'');
-    const parts = base.split('__');
-    const title = (parts[0]||'').replace(/^\d+\s*[-_.]?\s*/,'').trim() || 'اثر';
-    const m = f.name.match(/^(\d+)/);
-    const rank = m ? parseInt(m[1],10) : Number.MAX_SAFE_INTEGER;
-    items.push({title:title,image:f.name,rank:rank});
-  }
-  items.sort((a,b)=>a.rank-b.rank || a.image.localeCompare(b.image));
-  return {
-    works: items.slice(0,MAX).map(w=>({title:w.title,image:w.image})),
-    portrait: portrait
-  };
-}
-
-async function fetchFromGitHub(){
-  const url = 'https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents?ref='+BRANCH+'&t='+Date.now();
-  const r = await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
-  if(!r.ok) throw new Error(r.status === 404 ? 'ریپو یا شاخه پیدا نشد' : 'خطای شبکه ('+r.status+')');
-  return parseFiles(await r.json());
-}
-
-async function fetchAll(){
-  try{
-    const r = await fetch('data/works.json?v='+Date.now(),{cache:'no-store'});
-    if(r.ok){
-      const d = await r.json();
-      if(d && Array.isArray(d.works) && d.works.length) return {works:d.works,portrait:d.portrait||null};
-    }
-  }catch(e){}
-  return fetchFromGitHub();
-}
-
-function sameWorks(a,b){
-  if(a.length !== b.length) return false;
-  for(let i=0;i<a.length;i++) if(a[i].image !== b[i].image) return false;
-  return true;
-}
-
-async function refresh(){
-  try{
-    const r = await fetchAll();
-    const isFresh = r.works.length || r.portrait;
-    if(!rendered){
-      works = r.works; saveCache(r);
-      renderPortrait(r.portrait); renderGallery();
-      rendered = true;
-    } else if(isFresh && !sameWorks(works,r.works)){
-      works = r.works; saveCache(r);
-      renderPortrait(r.portrait); renderGallery();
-    }
-  }catch(err){
-    if(!rendered){
-      works = []; renderPortrait(null);
-      renderGallery(err.message);
-      rendered = true;
-    }
-  }
-}
-
-function renderPortrait(file){
-  const box = $('portrait');
-  box.textContent = '';
-  if(!file){
-    const s = document.createElement('span');
-    s.textContent = 'عکس هنرمند';
-    box.appendChild(s);
-    return;
-  }
-  const img = new Image();
-  img.alt = 'ایرج دلاوری';
-  img.onerror = function(){renderPortrait(null)};
-  img.src = enc(file);
-  box.appendChild(img);
-}
-
-let observer = null;
-function getObserver(){
-  if(observer) return observer;
-  if(!('IntersectionObserver' in window)) return null;
-  observer = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){ e.target.classList.add('in-view'); observer.unobserve(e.target); }
-    });
-  },{rootMargin:'180px 0px'});
-  return observer;
-}
-
-function renderGallery(err){
-  const grid = $('grid');
-  grid.textContent = '';
-  if(observer){observer.disconnect(); observer = null;}
-  if(!works.length){
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = err ? ('نمایش گالری ممکن نشد: ' + err) : 'هنوز عکسی در گالری نیست.';
-    grid.appendChild(p);
-    return;
-  }
-  const io = getObserver();
-
-  works.forEach(function(w,i){
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.style.setProperty('--delay', Math.min(i,8) * 60 + 'ms');
-    card.setAttribute('role','button');
-<script>
-const BRANCH = 'main';
-const MAX = 50;
 const OWNER = location.hostname.split('.')[0];
 const repoPart = location.pathname.split('/').filter(Boolean)[0];
 const REPO = repoPart || (OWNER + '.github.io');
@@ -351,6 +207,7 @@ const $ = id => document.getElementById(id);
 let works = [];
 let current = 0;
 let rendered = false;
+let lastPortrait = null;
 
 function enc(p){return String(p).split('/').map(encodeURIComponent).join('/')}
 
@@ -360,7 +217,7 @@ function loadCache(){
     const raw = sessionStorage.getItem(CACHE_KEY);
     if(!raw) return null;
     const c = JSON.parse(raw);
-    if(!c || !Array.isArray(c.works) || !c.works.length) return null;
+    if(!c || !Array.isArray(c.works)) return null;
     return c;
   }catch(e){return null}
 }
@@ -428,7 +285,7 @@ async function findPortraitFile(){
   const found = results.find(x => x) || null;
   if(!found){
     try{ sessionStorage.setItem(NO_PORTRAIT_KEY, String(Date.now() + 5*60*1000)); }catch(e){}
-  } else {
+  }else{
     try{ sessionStorage.removeItem(NO_PORTRAIT_KEY); }catch(e){}
   }
   return found;
@@ -436,17 +293,16 @@ async function findPortraitFile(){
 
 /* ---------- تعیین فهرست و عکس هنرمند ---------- */
 async function fetchAll(){
-  let works = [];
+  let worksList = [];
   let portrait = null;
   let gotWorksFromJson = false;
 
-  // ۱) فهرست آماده
   try{
     const r = await fetch('data/works.json?v='+Date.now(),{cache:'no-store'});
     if(r.ok){
       const d = await r.json();
       if(d && Array.isArray(d.works) && d.works.length){
-        works = d.works;
+        worksList = d.works;
         gotWorksFromJson = true;
       }
       if(d && typeof d.portrait === 'string' && d.portrait){
@@ -455,21 +311,19 @@ async function fetchAll(){
     }
   }catch(e){}
 
-  // ۲) اگر عکس هنرمند یا فهرست کم بود، از گیت‌هاب بپرس
   if(!portrait || !gotWorksFromJson){
     try{
       const gh = await fetchFromGitHub();
-      if(!gotWorksFromJson && gh.works.length) works = gh.works;
+      if(!gotWorksFromJson && gh.works.length) worksList = gh.works;
       if(!portrait && gh.portrait) portrait = gh.portrait;
     }catch(e){}
   }
 
-  // ۳) آخرین راه‌حل: جستجوی مستقیم فایل عکس هنرمند
   if(!portrait){
     portrait = await findPortraitFile();
   }
 
-  return {works, portrait};
+  return {works: worksList, portrait: portrait};
 }
 
 /* ---------- نمایش ---------- */
@@ -484,14 +338,17 @@ async function refresh(){
     const r = await fetchAll();
     const hasAny = r.works.length || r.portrait;
     if(!rendered){
-      works = r.works; saveCache(r);
-      renderPortrait(r.portrait); renderGallery();
+      works = r.works;
+      saveCache(r);
+      renderPortrait(r.portrait);
+      renderGallery();
       rendered = true;
-    } else if(hasAny && (!sameWorks(works,r.works) || r.portrait !== (window.__lastPortrait||null))){
-      works = r.works; saveCache(r);
-      renderPortrait(r.portrait); renderGallery();
+    }else if(hasAny && (!sameWorks(works,r.works) || r.portrait !== lastPortrait)){
+      works = r.works;
+      saveCache(r);
+      renderPortrait(r.portrait);
+      renderGallery();
     }
-    window.__lastPortrait = r.portrait || null;
   }catch(err){
     if(!rendered){
       works = [];
@@ -503,7 +360,7 @@ async function refresh(){
 }
 
 function renderPortrait(file){
-  window.__lastPortrait = file || null;
+  lastPortrait = file || null;
   const box = $('portrait');
   box.textContent = '';
   if(!file){
@@ -515,7 +372,6 @@ function renderPortrait(file){
   const img = new Image();
   img.alt = 'ایرج دلاوری';
   img.onerror = function(){
-    // سعی کن اسم‌های دیگر را امتحان کنی
     try{ sessionStorage.removeItem(CACHE_KEY); }catch(e){}
     try{ sessionStorage.removeItem(NO_PORTRAIT_KEY); }catch(e){}
     box.textContent = '';
