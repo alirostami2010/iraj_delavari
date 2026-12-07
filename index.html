@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نمونه کارهای نقاشی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0d0d10; --panel:#16161b; --line:#26262e;
+      --text:#e9e6df; --muted:#8d8a84; --gold:#c9a96e;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);line-height:1.8}
+
+    /* ---------- Hero ---------- */
+    .hero{
+      min-height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+      text-align:center;padding:2rem;
+      background:radial-gradient(circle at top,#1f1b14 0%,var(--bg) 60%);
+    }
+    .eyebrow{letter-spacing:.3em;color:var(--gold);font-size:.85rem}
+    .hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:300;margin:.5rem 0}
+    .hero p{color:var(--muted);max-width:560px}
+    .btn{
+      display:inline-block;margin-top:2rem;padding:.8rem 2.2rem;
+      border:1px solid var(--gold);color:var(--gold);text-decoration:none;transition:.3s;
+    }
+    .btn:hover{background:var(--gold);color:#000}
+
+    /* ---------- Sections ---------- */
+    section{padding:5rem 1.5rem;max-width:1200px;margin:auto}
+    .section-title{text-align:center;margin-bottom:3rem}
+    .section-title h2{font-weight:300;font-size:2rem}
+    .section-title span{display:block;width:60px;height:1px;background:var(--gold);margin:1rem auto 0}
+
+    /* ---------- Gallery ---------- */
+    .grid{columns:3 280px;column-gap:1.25rem}
+    .card{break-inside:avoid;margin-bottom:1.25rem;position:relative;overflow:hidden;cursor:pointer;background:var(--panel)}
+    .card img{width:100%;display:block;transition:transform .6s}
+    .card:hover img{transform:scale(1.04)}
+    .caption{
+      position:absolute;inset:auto 0 0 0;padding:1rem;
+      background:linear-gradient(transparent,rgba(0,0,0,.85));
+      opacity:0;transform:translateY(10px);transition:.4s;
+    }
+    .card:hover .caption{opacity:1;transform:none}
+    @media (hover:none){.caption{opacity:1;transform:none}}
+    .caption h3{font-weight:400;font-size:1rem}
+    .empty{text-align:center;color:var(--muted);grid-column:1/-1}
+
+    /* ---------- Lightbox ---------- */
+    .lightbox{
+      position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;
+      align-items:center;justify-content:center;z-index:100;padding:2rem;cursor:zoom-out;
+    }
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:90vw;max-height:78vh}
+    .lightbox .info{position:absolute;bottom:1.5rem;text-align:center}
+    .lightbox .close{
+      position:absolute;top:1rem;left:1.5rem;font-size:2.2rem;color:#fff;
+      background:none;border:0;cursor:pointer;width:auto;padding:0;
+    }
+
+    /* ---------- Upload panel ---------- */
+    .upload-box{background:var(--panel);border:1px solid var(--line);max-width:640px;margin:auto}
+    .upload-box summary{
+      padding:1.2rem;text-align:center;color:var(--gold);cursor:pointer;
+      list-style:none;letter-spacing:.05em;
+    }
+    .upload-box form{padding:0 2.5rem 2.5rem}
+    .field{margin-bottom:1rem}
+    label{display:block;margin-bottom:.4rem;color:var(--muted);font-size:.9rem}
+    input,textarea{
+      width:100%;padding:.75rem 1rem;background:var(--bg);border:1px solid var(--line);
+      color:var(--text);font-family:inherit;font-size:.95rem;
+    }
+    input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+    input[type=file]{padding:.6rem}
+    button[type=submit]{
+      width:100%;padding:.9rem;background:var(--gold);color:#000;border:0;
+      font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;
+    }
+    button:disabled{opacity:.6;cursor:wait}
+    #status{margin-top:1rem;text-align:center;font-size:.9rem;min-height:1.5rem}
+
+    footer{text-align:center;color:var(--muted);padding:3rem 1rem;border-top:1px solid var(--line);font-size:.85rem}
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <span class="eyebrow">ARTIST PORTFOLIO</span>
+    <h1>نام شما</h1>
+    <p>نقاشی به‌مثابه گفتگویی بی‌کلام؛ مجموعه‌ای از آثار رنگ‌روغن، آبرنگ و طراحی.</p>
+    <a href="#gallery" class="btn">مشاهده آثار</a>
+  </header>
+
+  <section id="gallery">
+    <div class="section-title"><h2>گالری آثار</h2><span></span></div>
+    <div class="grid" id="grid"><p class="empty">در حال بارگذاری...</p></div>
+  </section>
+
+  <section id="upload">
+    <details class="upload-box">
+      <summary>ورود هنرمند — بارگذاری اثر جدید</summary>
+      <form id="uploadForm">
+        <div class="field">
+          <label for="password">رمز عبور</label>
+          <input type="password" id="password" required>
+        </div>
+        <div class="field">
+          <label for="title">عنوان اثر</label>
+          <input type="text" id="title" required>
+        </div>
+        <div class="field">
+          <label for="description">توضیحات (اختیاری)</label>
+          <textarea id="description" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label for="file">تصویر اثر</label>
+          <input type="file" id="file" accept="image/*" required>
+        </div>
+        <button type="submit" id="submitBtn">بارگذاری</button>
+        <div id="status"></div>
+      </form>
+    </details>
+  </section>
+
+  <footer>© تمامی حقوق این آثار محفوظ است.</footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="close" aria-label="بستن">×</button>
+    <img id="lbImg" alt="">
+    <div class="info">
+      <h3 id="lbTitle"></h3>
+      <p id="lbDesc"></p>
+    </div>
+  </div>
+
+<script>
+  const grid = document.getElementById('grid');
+  const lb = document.getElementById('lightbox');
+  let works = [];
+
+  /* ---------- بارگذاری و نمایش گالری ---------- */
+  async function loadWorks() {
+    try {
+      const res = await fetch('/data/works.json?v=' + Date.now());
+      works = await res.json();
+    } catch {
+      works = [];
+    }
+    render();
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    if (!works.length) {
+      grid.innerHTML = '<p class="empty">هنوز اثری بارگذاری نشده است.</p>';
+      return;
+    }
+    works.forEach(w => {
+      const card = document.createElement('figure');
+      card.className = 'card';
+
+      const img = document.createElement('img');
+      img.src = w.image;
+      img.alt = w.title;
+      img.loading = 'lazy';
+
+      const cap = document.createElement('figcaption');
+      cap.className = 'caption';
+      const h = document.createElement('h3');
+      h.textContent = w.title;
+      cap.appendChild(h);
+
+      card.append(img, cap);
+      card.addEventListener('click', () => openLb(w));
+      grid.appendChild(card);
+    });
+  }
+
+  /* ---------- Lightbox ---------- */
+  function openLb(w) {
+    document.getElementById('lbImg').src = w.image;
+    document.getElementById('lbTitle').textContent = w.title;
+    document.getElementById('lbDesc').textContent = w.description || '';
+    lb.classList.add('open');
+  }
+  function closeLb() { lb.classList.remove('open'); }
+  lb.addEventListener('click', closeLb);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+  /* ---------- کوچک‌سازی تصویر قبل از ارسال ---------- */
+  function resizeImage(file, maxSize = 2000, quality = 0.85) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';           // پس‌زمینه سفید برای PNG های شفاف
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('فایل تصویر معتبر نیست'));
+      img.src = url;
+    });
+  }
+
+  /* ---------- ارسال فرم بارگذاری ---------- */
+  const form = document.getElementById('uploadForm');
+  const statusEl = document.getElementById('status');
+  const btn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const file = document.getElementById('file').files[0];
+    if (!file) return;
+
+    btn.disabled = true;
+    statusEl.textContent = 'در حال پردازش تصویر...';
+
+    try {
+      const image = await resizeImage(file);
+      statusEl.textContent = 'در حال بارگذاری...';
+
+      const password = document.getElementById('password').value;
+      const res = await fetch('/.netlify/functions/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password,
+          title: document.getElementById('title').value,
+          description: document.getElementById('description').value,
+          image
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'خطای ناشناخته');
+
+      form.reset();
+      document.getElementById('password').value = password; // پسورد پاک نشود
+      statusEl.textContent = '✔ اثر با موفقیت ثبت شد. چند دقیقه دیگر در گالری نمایش داده می‌شود.';
+    } catch (err) {
+      statusEl.textContent = '✖ ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  loadWorks();
+</script>
+</body>
+</html>
