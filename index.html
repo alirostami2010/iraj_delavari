@@ -16,7 +16,6 @@ html{scroll-behavior:smooth}
 body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.9;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
 
-/* هیرو */
 .hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;background:radial-gradient(ellipse at 50% 0%,#2a2214 0%,var(--bg) 65%)}
 .eyebrow{letter-spacing:.4em;color:var(--gold);font-size:.85rem;font-family:'Cormorant Garamond',Georgia,serif}
 .hero h1{font-weight:300;font-size:clamp(2.8rem,8vw,5.5rem);margin:.4rem 0;line-height:1.5}
@@ -24,14 +23,12 @@ img{display:block;max-width:100%;height:auto}
 .btn-outline{display:inline-block;margin-top:2.2rem;padding:.8rem 2.4rem;border:1px solid var(--gold);color:var(--gold);text-decoration:none;transition:.35s}
 .btn-outline:hover{background:var(--gold);color:#000}
 
-/* بخش‌ها */
 section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
 .title{text-align:center;margin-bottom:3.5rem}
 .title h2{font-weight:300;font-size:2.2rem}
 .title span{display:block;width:50px;height:1px;background:var(--gold);margin:1rem auto 0}
 .muted{color:var(--muted);font-size:.9rem}
 
-/* درباره */
 .about{display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
 .portrait{width:270px;height:340px;margin:1rem;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .portrait img{width:100%;height:100%;object-fit:cover}
@@ -40,21 +37,19 @@ section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
 .about-text h3{font-weight:400;font-size:1.9rem;margin-bottom:.8rem}
 .about-text p{color:var(--muted)}
 
-/* گالری */
 .grid{columns:1;column-gap:1.2rem}
 @media(min-width:600px){.grid{columns:2}}
 @media(min-width:900px){.grid{columns:3}}
 .card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 1.2rem;position:relative;background:var(--panel);overflow:hidden;cursor:zoom-in}
-.card img{width:100%;transition:transform .7s ease;display:block}
+.card img{width:100%;transition:transform .7s ease}
 .card:hover img{transform:scale(1.03)}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:2.5rem 1.2rem 1rem;background:linear-gradient(transparent,rgba(0,0,0,.92));opacity:0;transform:translateY(12px);transition:.4s}
 .card:hover .cap{opacity:1;transform:none}
 @media(hover:none){.cap{opacity:1;transform:none}}
 .cap h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:1.25rem}
 .cap p{font-size:.8rem;color:var(--muted);margin-top:.1rem}
-.empty{text-align:center;color:var(--muted);padding:3rem 0}
+.empty{text-align:center;color:var(--muted);padding:3rem 0;grid-column:1/-1;column-span:all}
 
-/* Lightbox */
 .lightbox{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.96);display:none;align-items:center;justify-content:center;z-index:100;padding:2rem}
 .lightbox.open{display:flex}
 .lb-fig{text-align:center;max-width:90vw}
@@ -108,26 +103,98 @@ footer{text-align:center;color:var(--muted);padding:3rem 1rem;border-top:1px sol
 </div>
 
 <script>
+const BRANCH = 'main';
+const MAX = 50;
+
+const OWNER = location.hostname.split('.')[0];
+const repoPart = location.pathname.split('/').filter(Boolean)[0];
+const REPO = repoPart || (OWNER + '.github.io');
+
+const IMG = /\.(jpe?g|png|webp|gif|avif)$/i;
+const SKIP = /^(favicon|apple-touch-icon|og-image|icon|logo)\./i;
+
 const $ = id => document.getElementById(id);
 let works = [];
 let current = 0;
 
-function encPath(p) {
-  return p.split('/').map(encodeURIComponent).join('/');
+function enc(path) {
+  return String(path).split('/').map(encodeURIComponent).join('/');
 }
 
-async function load() {
+async function listFromGitHub() {
+  const url = 'https://api.github.com/repos/' + OWNER + '/' + REPO +
+    '/contents?ref=' + BRANCH + '&t=' + Date.now();
+  const r = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+  if (!r.ok) {
+    if (r.status === 403) throw new Error('محدودیت موقت گیت‌هاب. یک دقیقه دیگر دوباره باز کنید.');
+    if (r.status === 404) throw new Error('مخزن پیدا نشد یا خصوصی است. تنظیمات Pages را بررسی کنید.');
+    throw new Error('خطا در دریافت فهرست (' + r.status + ')');
+  }
+  const files = await r.json();
+  return buildList(files);
+}
+
+function buildList(files) {
+  if (!Array.isArray(files)) return { works: [], portrait: null };
+  let portrait = null;
+  const items = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (f.type !== 'file' || !IMG.test(f.name) || SKIP.test(f.name)) continue;
+    if (/^artist\./i.test(f.name)) { portrait = f.name; continue; }
+
+    const base = f.name.replace(/\.[^.]+$/, '');
+    const parts = base.split('__');
+    const title = (parts[0] || '').replace(/^\d+\s*[-_.]?\s*/, '').trim() || 'بدون عنوان';
+    const description = (parts[1] || '').trim();
+    const m = f.name.match(/^(\d+)/);
+    const rank = m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+    items.push({ title: title, description: description, image: f.name, rank: rank });
+  }
+  items.sort(function (a, b) {
+    return a.rank - b.rank || a.image.localeCompare(b.image);
+  });
+  const list = items.slice(0, MAX).map(function (w) {
+    return { title: w.title, description: w.description, image: w.image };
+  });
+  return { works: list, portrait: portrait };
+}
+
+async function loadGallery() {
+  let result = { works: [], portrait: null, error: '' };
+
+  // ۱) اول فهرست آماده را امتحان می‌کنیم (اگر روزی ساخته شد)
   try {
     const r = await fetch('data/works.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json();
-    works = Array.isArray(d.works) ? d.works : [];
-    renderPortrait(d.portrait);
-  } catch (e) {
-    works = [];
-    renderPortrait(null);
+    if (r.ok) {
+      const d = await r.json();
+      if (d && Array.isArray(d.works) && d.works.length > 0) {
+        result.works = d.works;
+        result.portrait = d.portrait || null;
+      }
+    }
+  } catch (e) {}
+
+  // ۲) اگر خالی بود، مستقیم از گیت‌هاب می‌خوانیم
+  if (result.works.length === 0) {
+    try {
+      const gh = await listFromGitHub();
+      if (gh.works.length > 0 || gh.portrait) {
+        result.works = gh.works;
+        result.portrait = gh.portrait;
+      }
+    } catch (e) {
+      result.error = e.message;
+    }
   }
-  renderGallery();
+
+  applyResult(result);
+}
+
+function applyResult(r) {
+  works = r.works || [];
+  renderPortrait(r.portrait);
+  renderGallery(r.error);
 }
 
 function renderPortrait(file) {
@@ -141,32 +208,34 @@ function renderPortrait(file) {
   }
   const img = new Image();
   img.alt = 'ایرج دلاوری';
-  img.src = encPath(file);
-  img.onerror = () => {
+  img.onerror = function () {
     box.textContent = '';
     const s = document.createElement('span');
     s.textContent = 'عکس هنرمند';
     box.appendChild(s);
   };
+  img.src = enc(file);
   box.appendChild(img);
 }
 
-function renderGallery() {
+function renderGallery(err) {
   const grid = $('grid');
   grid.textContent = '';
   if (!works.length) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = 'هنوز اثری ثبت نشده است.';
+    p.textContent = err
+      ? 'خطا: ' + err
+      : 'هنوز عکسی در گالری نیست. عکس‌ها را در ریشه ریپو (کنار index.html) آپلود کنید.';
     grid.appendChild(p);
     return;
   }
-  works.forEach((w, i) => {
+  works.forEach(function (w, i) {
     const fig = document.createElement('figure');
     fig.className = 'card';
 
     const img = document.createElement('img');
-    img.src = encPath(w.image);
+    img.src = enc(w.image);
     img.alt = w.title;
     img.loading = 'lazy';
     img.decoding = 'async';
@@ -184,13 +253,13 @@ function renderGallery() {
 
     fig.appendChild(img);
     fig.appendChild(cap);
-    fig.addEventListener('click', () => openLb(i));
+    fig.addEventListener('click', function () { openLb(i); });
     grid.appendChild(fig);
   });
 }
 
-/* Lightbox */
 const lb = $('lb');
+
 function openLb(i) {
   current = i;
   showLb();
@@ -203,7 +272,7 @@ function closeLb() {
 }
 function showLb() {
   const w = works[current];
-  $('lbImg').src = encPath(w.image);
+  $('lbImg').src = enc(w.image);
   $('lbImg').alt = w.title;
   $('lbTitle').textContent = w.title;
   $('lbDesc').textContent = w.description || '';
@@ -213,13 +282,14 @@ function step(d) {
   current = (current + d + works.length) % works.length;
   showLb();
 }
-lb.addEventListener('click', e => {
+
+lb.addEventListener('click', function (e) {
   if (e.target === lb || e.target.id === 'lbClose') closeLb();
 });
-$('lbNext').addEventListener('click', e => { e.stopPropagation(); step(1); });
-$('lbPrev').addEventListener('click', e => { e.stopPropagation(); step(-1); });
+$('lbNext').addEventListener('click', function (e) { e.stopPropagation(); step(1); });
+$('lbPrev').addEventListener('click', function (e) { e.stopPropagation(); step(-1); });
 
-document.addEventListener('keydown', e => {
+document.addEventListener('keydown', function (e) {
   if (!lb.classList.contains('open')) return;
   if (e.key === 'Escape') closeLb();
   if (e.key === 'ArrowLeft') step(1);
@@ -227,13 +297,13 @@ document.addEventListener('keydown', e => {
 });
 
 let touchX = 0;
-lb.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
-lb.addEventListener('touchend', e => {
+lb.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+lb.addEventListener('touchend', function (e) {
   const d = e.changedTouches[0].clientX - touchX;
   if (Math.abs(d) > 50) step(d > 0 ? -1 : 1);
 }, { passive: true });
 
-load();
+loadGallery();
 </script>
 </body>
 </html>
