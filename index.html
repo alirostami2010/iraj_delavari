@@ -5,30 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ایرج دلاوری | نقاشی</title>
 <meta name="description" content="نمونه کارهای نقاشی ایرج دلاوری">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
 <style>
-[hidden]{display:none !important}
-:root{--bg:#0e0d0b;--panel:#171613;--line:#2a2823;--text:#ece8df;--muted:#8f8a7e;--gold:#c8a464;--red:#e08a8a}
+[hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e0d0b;--panel:#171613;--line:#2a2823;--text:#ece8df;--muted:#8f8a7e;--gold:#c8a464}
 html{scroll-behavior:smooth}
 body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.9;-webkit-font-smoothing:antialiased}
-img{max-width:100%;height:auto;display:block}
-button,input,textarea{font-family:inherit}
-button{cursor:pointer}
-a{color:inherit}
-code{direction:ltr;background:var(--bg);padding:.1rem .4rem;font-size:.8rem}
-
-/* دکمه ورود */
-.login-open{position:fixed;top:1rem;left:1rem;z-index:50;background:rgba(14,13,11,.85);border:1px solid var(--gold);color:var(--gold);padding:.45rem 1.1rem;font-size:.85rem}
-.login-open:hover{background:var(--gold);color:#000}
+img{display:block;max-width:100%;height:auto}
 
 /* هیرو */
-.hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;background:radial-gradient(ellipse at 50% 0%,#2a2214 0%,#0e0d0b 65%)}
+.hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;background:radial-gradient(ellipse at 50% 0%,#2a2214 0%,var(--bg) 65%)}
 .eyebrow{letter-spacing:.4em;color:var(--gold);font-size:.85rem;font-family:'Cormorant Garamond',Georgia,serif}
 .hero h1{font-weight:300;font-size:clamp(2.8rem,8vw,5.5rem);margin:.4rem 0;line-height:1.5}
 .hero p{color:var(--muted);max-width:520px;margin:0 auto}
-.btn{display:inline-block;margin-top:2.2rem;padding:.8rem 2.4rem;border:1px solid var(--gold);color:var(--gold);text-decoration:none;transition:.35s}
-.btn:hover{background:var(--gold);color:#000}
+.btn-outline{display:inline-block;margin-top:2.2rem;padding:.8rem 2.4rem;border:1px solid var(--gold);color:var(--gold);text-decoration:none;transition:.35s}
+.btn-outline:hover{background:var(--gold);color:#000}
 
 /* بخش‌ها */
 section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
@@ -39,7 +33,7 @@ section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
 
 /* درباره */
 .about{display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
-.portrait{width:270px;height:340px;margin:1rem;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.portrait{width:270px;height:340px;margin:1rem;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .portrait img{width:100%;height:100%;object-fit:cover}
 .portrait span{color:var(--muted);font-size:.9rem}
 .about-text{max-width:460px;margin:1rem}
@@ -47,79 +41,45 @@ section{max-width:1240px;margin:0 auto;padding:5rem 1.5rem}
 .about-text p{color:var(--muted)}
 
 /* گالری */
-.grid{-webkit-columns:3 280px;columns:3 280px;column-gap:1.4rem}
-.card{-webkit-column-break-inside:avoid;break-inside:avoid;margin:0 0 1.4rem;position:relative;overflow:hidden;cursor:zoom-in;background:var(--panel)}
-.card img{width:100%;transition:transform .8s ease}
+.grid{columns:1;column-gap:1.2rem}
+@media(min-width:600px){.grid{columns:2}}
+@media(min-width:900px){.grid{columns:3}}
+.card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 1.2rem;position:relative;background:var(--panel);overflow:hidden;cursor:zoom-in}
+.card img{width:100%;transition:transform .7s ease;display:block}
 .card:hover img{transform:scale(1.03)}
-.cap{position:absolute;left:0;right:0;bottom:0;padding:2.5rem 1.2rem 1rem;background:linear-gradient(transparent,rgba(0,0,0,.9));opacity:0;transform:translateY(12px);transition:.45s}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:2.5rem 1.2rem 1rem;background:linear-gradient(transparent,rgba(0,0,0,.92));opacity:0;transform:translateY(12px);transition:.4s}
 .card:hover .cap{opacity:1;transform:none}
-.cap h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:1.3rem}
-.cap p{font-size:.8rem;color:var(--muted)}
-@media (hover:none){.cap{opacity:1;transform:none}}
-.empty{text-align:center;color:var(--muted);grid-column:1/-1;padding:3rem 0}
+@media(hover:none){.cap{opacity:1;transform:none}}
+.cap h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:1.25rem}
+.cap p{font-size:.8rem;color:var(--muted);margin-top:.1rem}
+.empty{text-align:center;color:var(--muted);padding:3rem 0}
 
-/* لightbox */
-.lightbox{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:100;padding:2rem}
+/* Lightbox */
+.lightbox{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.96);display:none;align-items:center;justify-content:center;z-index:100;padding:2rem}
 .lightbox.open{display:flex}
 .lb-fig{text-align:center;max-width:90vw}
-.lb-fig img{max-width:90vw;max-height:76vh;margin:0 auto}
-.lb-fig h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:1.6rem;margin-top:1rem}
+.lb-fig img{max-width:90vw;max-height:76vh;margin:0 auto;object-fit:contain}
+.lb-fig h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:1.5rem;margin-top:1rem}
 .lb-fig p{color:var(--muted);font-size:.9rem}
-.nav{position:absolute;background:none;border:0;color:#fff;font-size:2.6rem;line-height:1;padding:.5rem 1rem;opacity:.7}
+.nav{position:absolute;background:none;border:0;color:#fff;font-size:2.6rem;line-height:1;padding:.5rem 1rem;opacity:.7;cursor:pointer}
 .nav:hover{opacity:1}
 .close{top:1rem;left:1rem;font-size:2.4rem}
 .prev{right:.5rem;top:50%;margin-top:-1.2rem}
 .next{left:.5rem;top:50%;margin-top:-1.2rem}
-
-/* مودال ورود */
-.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:1.5rem}
-.modal-box{background:var(--panel);border:1px solid var(--line);padding:2rem;width:100%;max-width:360px}
-.modal-box h3{font-weight:400;color:var(--gold);font-size:1.3rem;margin-bottom:1rem;text-align:center}
-
-/* پنل */
-.panel-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2.5rem}
-.panel-top h2{font-weight:300;font-size:2rem}
-.box{background:var(--panel);border:1px solid var(--line);padding:2rem;margin-bottom:2rem}
-.box h3{font-weight:400;color:var(--gold);font-size:1.2rem;margin-bottom:.8rem}
-label{display:block;margin:1rem 0 .4rem;color:var(--muted);font-size:.9rem}
-input[type=text],input[type=password]{width:100%;padding:.7rem 1rem;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:.95rem}
-input[type=file]{width:100%;padding:.5rem;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-size:.9rem}
-input:focus{outline:none;border-color:var(--gold)}
-.primary{display:block;width:100%;margin-top:1.4rem;padding:.9rem;background:var(--gold);color:#000;border:1px solid var(--gold);font-weight:700;font-size:1rem}
-.primary:disabled{opacity:.5;cursor:not-allowed}
-.ghost{background:none;border:1px solid var(--gold);color:var(--gold);padding:.7rem 1.2rem;font-size:.95rem}
-.ghost:hover{background:rgba(200,164,100,.1)}
-.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem}
-.logout{background:none;border:1px solid var(--line);color:var(--muted);padding:.45rem 1.1rem;font-size:.85rem}
-.logout:hover{border-color:var(--gold);color:var(--gold)}
-.status{margin-top:1rem;text-align:center;font-size:.9rem;min-height:1.5rem;color:var(--gold)}
-.status.err{color:var(--red)}
-.preview{margin-top:1.2rem;text-align:center}
-.preview img{max-height:260px;margin:0 auto;border:1px solid var(--line)}
-.steps{padding-right:1.2rem;color:var(--muted);font-size:.92rem;margin:.6rem 0}
-.steps li{margin-bottom:.4rem}
-.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
-.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.del{background:none;border:1px solid #7a3b3b;color:var(--red);padding:.3rem .9rem;font-size:.8rem;flex-shrink:0}
-.del:hover{background:#7a3b3b;color:#fff}
-.del:disabled{opacity:.5;cursor:not-allowed}
-.center{text-align:center;margin-top:1rem}
 
 footer{text-align:center;color:var(--muted);padding:3rem 1rem;border-top:1px solid var(--line);font-size:.85rem;letter-spacing:.05em}
 </style>
 </head>
 <body>
 
-<button class="login-open" id="loginOpen" type="button">ورود هنرمند</button>
-
 <header class="hero">
   <span class="eyebrow">PAINTINGS &amp; ART</span>
   <h1>ایرج دلاوری</h1>
   <p>نقاشی، زبانی است که پیش از کلمات آغاز می‌شود.</p>
-  <a href="#gallery" class="btn">مشاهده آثار</a>
+  <a href="#gallery" class="btn-outline">مشاهده آثار</a>
 </header>
 
-<section id="about">
+<section>
   <div class="about">
     <div class="portrait" id="portrait"><span>عکس هنرمند</span></div>
     <div class="about-text">
@@ -134,88 +94,8 @@ footer{text-align:center;color:var(--muted);padding:3rem 1rem;border-top:1px sol
   <div class="grid" id="grid"><p class="empty">در حال بارگذاری...</p></div>
 </section>
 
-<!-- پنل هنرمند -->
-<section id="panel" hidden>
-  <div class="panel-top">
-    <h2>پنل هنرمند</h2>
-    <button type="button" class="logout" id="logoutBtn">خروج</button>
-  </div>
-
-  <!-- فقط در اولین ورود از این مرورگر نمایش داده می‌شود -->
-  <div class="box" id="tokenBox" hidden>
-    <h3>اتصال به گالری (یک بار)</h3>
-    <p class="muted">برای ذخیره خودکار عکس‌ها در گیت‌هاب، یک کلید دسترسی لازم است. این کلید فقط در همین مرورگر ذخیره می‌شود.</p>
-    <ol class="steps">
-      <li>وارد صفحه <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">ساخت کلید دسترسی</a> گیت‌هاب شوید.</li>
-      <li>در Repository access گزینه <b>Only select repositories</b> را بزنید و همین ریپو را انتخاب کنید.</li>
-      <li>در Permissions بخش Repository permissions، گزینه <b>Contents</b> را روی <b>Read and write</b> بگذارید.</li>
-      <li>روی Generate token بزنید، کلید را کپی کنید و در کادر زیر بچسبانید.</li>
-    </ol>
-    <label for="inpToken">کلید دسترسی</label>
-    <input type="password" id="inpToken" autocomplete="off">
-    <button type="button" class="primary" id="btnToken">ذخیره و بررسی</button>
-    <div class="status" id="stToken"></div>
-  </div>
-
-  <div id="workArea" hidden>
-    <div class="box">
-      <h3>افزودن اثر جدید</h3>
-      <p class="muted" id="counter"></p>
-      <form id="formWork">
-        <label for="inpTitle">عنوان اثر</label>
-        <input type="text" id="inpTitle" maxlength="80" required>
-
-        <label for="inpDesc">توضیح (اختیاری)</label>
-        <input type="text" id="inpDesc" maxlength="200">
-
-        <label for="inpFile">عکس اثر</label>
-        <input type="file" id="inpFile" accept="image/*" required>
-
-        <div class="preview" id="previewBox" hidden>
-          <img id="previewImg" alt="">
-        </div>
-
-        <button type="submit" class="primary" id="btnWork">بارگذاری و نمایش در گالری</button>
-        <div class="status" id="stWork"></div>
-      </form>
-    </div>
-
-    <div class="box">
-      <h3>عکس هنرمند</h3>
-      <form id="formArtist">
-        <label for="inpArtist">عکس خود را انتخاب کنید</label>
-        <input type="file" id="inpArtist" accept="image/*" required>
-        <button type="submit" class="primary" id="btnArtist">ثبت عکس هنرمند</button>
-        <div class="status" id="stArtist"></div>
-      </form>
-    </div>
-
-    <div class="box">
-      <h3>مدیریت آثار</h3>
-      <div id="list"></div>
-    </div>
-
-    <p class="center"><button type="button" class="link" id="forgetToken">حذف کلید از این مرورگر</button></p>
-  </div>
-</section>
-
 <footer>© ایرج دلاوری — تمامی حقوق آثار محفوظ است</footer>
 
-<!-- مودال ورود -->
-<div class="modal" id="loginModal" hidden>
-  <div class="modal-box">
-    <h3>ورود هنرمند</h3>
-    <form id="loginForm">
-      <label for="loginPw">رمز عبور</label>
-      <input type="password" id="loginPw" autocomplete="current-password" required>
-      <div class="status" id="loginMsg"></div>
-      <button type="submit" class="primary" style="margin-top:.8rem">ورود</button>
-      <button type="button" class="ghost" id="loginCancel" style="width:100%;margin-top:.6rem">انصراف</button>
-    </form>
-  </div>
-</div>
-
-<!-- Lightbox -->
 <div class="lightbox" id="lb">
   <button class="nav close" id="lbClose" type="button" aria-label="بستن">×</button>
   <button class="nav next" id="lbNext" type="button" aria-label="بعدی">‹</button>
@@ -228,228 +108,51 @@ footer{text-align:center;color:var(--muted);padding:3rem 1rem;border-top:1px sol
 </div>
 
 <script>
-/* ================= تنظیمات ================= */
-const CONFIG = {
-  password: '1821',
-  maxWorks: 50,
-  branch: 'main'
-};
-/* ========================================== */
-
-// نام کاربری و ریپو از آدرس سایت خوانده می‌شود (https://user.github.io/repo/)
-const OWNER = location.hostname.split('.')[0];
-const REPO = location.pathname.split('/').filter(Boolean)[0] || (OWNER + '.github.io');
-const API_BASE = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents';
-
 const $ = id => document.getElementById(id);
-const grid = $('grid');
-const lb = $('lb');
 let works = [];
 let current = 0;
-let isBusy = false;
 
-/* ---------- نشست و کلید ---------- */
-function isLoggedIn() {
-  try { return sessionStorage.getItem('dv_in') === '1'; } catch (e) { return false; }
-}
-function setLoggedIn(v) {
-  try { v ? sessionStorage.setItem('dv_in', '1') : sessionStorage.removeItem('dv_in'); } catch (e) {}
-}
-function getToken() {
-  try { return localStorage.getItem('dv_token') || ''; } catch (e) { return ''; }
-}
-function setToken(v) {
-  try { v ? localStorage.setItem('dv_token', v) : localStorage.removeItem('dv_token'); } catch (e) {}
+function encPath(p) {
+  return p.split('/').map(encodeURIComponent).join('/');
 }
 
-/* ---------- ارتباط با API گیت‌هاب ---------- */
-function gh(path, opts, query) {
-  const url = API_BASE +
-    (path ? '/' + path.split('/').map(encodeURIComponent).join('/') : '') +
-    (query || '');
-  return fetch(url, Object.assign({}, opts || {}, {
-    headers: {
-      'Accept': 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'Authorization': 'Bearer ' + getToken(),
-      'Content-Type': 'application/json'
-    }
-  }));
-}
-
-async function fail(r) {
-  let detail = '';
-  try { detail = (await r.json()).message || ''; } catch (e) {}
-  const map = {
-    401: 'کلید دسترسی معتبر نیست. دوباره وارد کنید.',
-    403: 'دسترسی ناکافی است یا محدودیت گیت‌هاب فعال شده. چند دقیقه بعد دوباره تلاش کنید.',
-    404: 'مورد پیدا نشد.',
-    409: 'تداخل در ذخیره‌سازی. دوباره تلاش کنید.',
-    422: 'اطلاعات ارسالی نامعتبر است.'
-  };
-  const err = new Error(map[r.status] || ('خطا در ارتباط با گیت‌هاب (' + r.status + ') ' + detail));
-  err.status = r.status;
-  return err;
-}
-
-async function getFile(path) {
-  const r = await gh(path, {}, '?ref=' + CONFIG.branch);
-  if (r.status === 404) return null;
-  if (!r.ok) throw await fail(r);
-  return r.json();
-}
-
-async function putFile(path, b64, message, sha) {
-  const body = { message, content: b64, branch: CONFIG.branch };
-  if (sha) body.sha = sha;
-  const r = await gh(path, { method: 'PUT', body: JSON.stringify(body) });
-  if (!r.ok) throw await fail(r);
-  return r.json();
-}
-
-async function deleteFile(path, sha, message) {
-  const r = await gh(path, {
-    method: 'DELETE',
-    body: JSON.stringify({ message, sha, branch: CONFIG.branch })
-  });
-  if (!r.ok) throw await fail(r);
-}
-
-// خواندن فهرست، تغییر آن و ذخیره با تلاش مجدد در صورت تداخل
-async function updateWorks(mutate, message) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const f = await getFile('data/works.json');
-    const list = f ? JSON.parse(b64ToText(f.content)) : [];
-    const next = mutate(list);
-    try {
-      await putFile('data/works.json', textToB64(JSON.stringify(next, null, 2) + '\n'), message, f ? f.sha : undefined);
-      return next;
-    } catch (e) {
-      if (e.status !== 409 || attempt === 3) throw e;
-    }
-  }
-}
-
-/* ---------- تبدیل داده ---------- */
-function blobToB64(blob) {
-  return new Promise((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () => resolve(fr.result.split(',')[1]);
-    fr.onerror = () => reject(new Error('خواندن فایل ناموفق بود.'));
-    fr.readAsDataURL(blob);
-  });
-}
-function textToB64(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin);
-}
-function b64ToText(b64) {
-  const bin = atob(b64.replace(/\s/g, ''));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-
-/* ---------- کوچک‌سازی خودکار تصویر ---------- */
-function resizeToJpeg(file, maxSize, quality) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const scale = Math.min(1, maxSize / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * scale);
-      c.height = Math.round(img.naturalHeight * scale);
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => b ? resolve(b) : reject(new Error('تبدیل تصویر انجام نشد.')), 'image/jpeg', quality);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('فایل انتخابی یک تصویر معتبر نیست.'));
-    };
-    img.src = url;
-  });
-}
-
-// اگر حجم بیشتر از حد بود، خودکار کوچک‌تر می‌شود
-async function prepareImage(file, steps, limitBytes) {
-  let blob;
-  for (const [size, q] of steps) {
-    blob = await resizeToJpeg(file, size, q);
-    if (blob.size <= limitBytes) break;
-  }
-  return blob;
-}
-const WORK_STEPS = [[2000, 0.86], [1600, 0.82], [1200, 0.8]];
-const ARTIST_STEPS = [[1000, 0.9], [800, 0.85]];
-const LIMIT = 1.5 * 1024 * 1024;
-
-/* ---------- عملیات اصلی ---------- */
-async function publishWork(title, desc, blob) {
-  const id = String(Date.now());
-  const path = 'uploads/' + id + '.jpg';
-
-  setStatus($('stWork'), 'در حال ارسال تصویر به گیت‌هاب...');
-  await putFile(path, await blobToB64(blob), 'افزودن اثر: ' + title);
-
-  setStatus($('stWork'), 'در حال به‌روزرسانی گالری...');
-  const work = { id, title, description: desc, image: path, date: new Date().toISOString() };
-  await updateWorks(list => {
-    if (list.length >= CONFIG.maxWorks) {
-      throw new Error('به حداکثر ' + CONFIG.maxWorks + ' اثر رسیده‌اید. ابتدا یکی را حذف کنید.');
-    }
-    list.unshift(work);
-    return list;
-  }, 'افزودن به گالری: ' + title);
-  return work;
-}
-
-async function removeWork(w) {
-  // اول فهرست، بعد فایل تصویر؛ تا گالری هیچ‌وقت به عکس حذف‌شده اشاره نکند
-  await updateWorks(list => list.filter(x => x.id !== w.id), 'حذف از گالری: ' + w.title);
-  const f = await getFile(w.image);
-  if (f) await deleteFile(w.image, f.sha, 'حذف اثر: ' + w.title);
-}
-
-async function setArtistPhoto(blob) {
-  const f = await getFile('artist.jpg');
-  await putFile('artist.jpg', await blobToB64(blob), 'تغییر عکس هنرمند', f ? f.sha : undefined);
-}
-
-/* ---------- بارگذاری گالری عمومی ---------- */
-async function loadWorks() {
+async function load() {
   try {
     const r = await fetch('data/works.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
-    works = Array.isArray(d) ? d : [];
+    works = Array.isArray(d.works) ? d.works : [];
+    renderPortrait(d.portrait);
   } catch (e) {
     works = [];
+    renderPortrait(null);
   }
   renderGallery();
 }
 
-function showArtist() {
+function renderPortrait(file) {
   const box = $('portrait');
+  box.textContent = '';
+  if (!file) {
+    const s = document.createElement('span');
+    s.textContent = 'عکس هنرمند';
+    box.appendChild(s);
+    return;
+  }
   const img = new Image();
   img.alt = 'ایرج دلاوری';
-  img.onload = () => { box.textContent = ''; box.appendChild(img); };
+  img.src = encPath(file);
   img.onerror = () => {
     box.textContent = '';
     const s = document.createElement('span');
     s.textContent = 'عکس هنرمند';
     box.appendChild(s);
   };
-  img.src = 'artist.jpg?v=' + Date.now();
+  box.appendChild(img);
 }
 
-/* ---------- گالری ---------- */
 function renderGallery() {
+  const grid = $('grid');
   grid.textContent = '';
   if (!works.length) {
     const p = document.createElement('p');
@@ -463,9 +166,10 @@ function renderGallery() {
     fig.className = 'card';
 
     const img = document.createElement('img');
-    img.src = w.preview || w.image;
+    img.src = encPath(w.image);
     img.alt = w.title;
     img.loading = 'lazy';
+    img.decoding = 'async';
 
     const cap = document.createElement('figcaption');
     cap.className = 'cap';
@@ -485,7 +189,8 @@ function renderGallery() {
   });
 }
 
-/* ---------- Lightbox ---------- */
+/* Lightbox */
+const lb = $('lb');
 function openLb(i) {
   current = i;
   showLb();
@@ -498,7 +203,7 @@ function closeLb() {
 }
 function showLb() {
   const w = works[current];
-  $('lbImg').src = w.preview || w.image;
+  $('lbImg').src = encPath(w.image);
   $('lbImg').alt = w.title;
   $('lbTitle').textContent = w.title;
   $('lbDesc').textContent = w.description || '';
@@ -515,12 +220,10 @@ $('lbNext').addEventListener('click', e => { e.stopPropagation(); step(1); });
 $('lbPrev').addEventListener('click', e => { e.stopPropagation(); step(-1); });
 
 document.addEventListener('keydown', e => {
-  if (lb.classList.contains('open')) {
-    if (e.key === 'Escape') closeLb();
-    if (e.key === 'ArrowLeft') step(1);
-    if (e.key === 'ArrowRight') step(-1);
-  }
-  if (e.key === 'Escape' && !$('loginModal').hidden) closeModal();
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLb();
+  if (e.key === 'ArrowLeft') step(1);
+  if (e.key === 'ArrowRight') step(-1);
 });
 
 let touchX = 0;
@@ -530,239 +233,7 @@ lb.addEventListener('touchend', e => {
   if (Math.abs(d) > 50) step(d > 0 ? -1 : 1);
 }, { passive: true });
 
-/* ---------- ورود ---------- */
-function openModal() {
-  $('loginModal').hidden = false;
-  setStatus($('loginMsg'), '');
-  setTimeout(() => $('loginPw').focus(), 50);
-}
-function closeModal() {
-  $('loginModal').hidden = true;
-  $('loginPw').value = '';
-  setStatus($('loginMsg'), '');
-}
-$('loginOpen').addEventListener('click', openModal);
-$('loginCancel').addEventListener('click', closeModal);
-$('loginModal').addEventListener('click', e => {
-  if (e.target === $('loginModal')) closeModal();
-});
-$('loginForm').addEventListener('submit', e => {
-  e.preventDefault();
-  if ($('loginPw').value.trim() === CONFIG.password) {
-    setLoggedIn(true);
-    closeModal();
-    openPanel();
-  } else {
-    setStatus($('loginMsg'), '✖ رمز عبور اشتباه است', true);
-  }
-});
-
-/* ---------- پنل ---------- */
-function openPanel() {
-  $('panel').hidden = false;
-  $('loginOpen').hidden = true;
-  refreshPanel();
-  setTimeout(() => $('panel').scrollIntoView({ behavior: 'smooth' }), 50);
-}
-function logout() {
-  setLoggedIn(false);
-  $('panel').hidden = true;
-  $('loginOpen').hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-$('logoutBtn').addEventListener('click', logout);
-
-function refreshPanel() {
-  const hasToken = !!getToken();
-  $('tokenBox').hidden = hasToken;
-  $('workArea').hidden = !hasToken;
-  renderCounter();
-  renderList();
-  syncButtons();
-}
-
-function renderCounter() {
-  const full = works.length >= CONFIG.maxWorks;
-  $('counter').textContent = works.length + ' از ' + CONFIG.maxWorks + ' اثر ثبت شده' +
-    (full ? ' — برای افزودن اثر جدید، ابتدا یکی را حذف کنید.' : '');
-}
-
-function syncButtons() {
-  const full = works.length >= CONFIG.maxWorks;
-  $('btnWork').disabled = isBusy || full;
-  $('btnArtist').disabled = isBusy;
-  $('btnToken').disabled = isBusy;
-  document.querySelectorAll('.del').forEach(b => { b.disabled = isBusy; });
-}
-
-function renderList() {
-  const list = $('list');
-  list.textContent = '';
-  if (!works.length) {
-    const p = document.createElement('p');
-    p.className = 'muted';
-    p.textContent = 'اثری برای نمایش وجود ندارد.';
-    list.appendChild(p);
-    return;
-  }
-  works.forEach(w => {
-    const row = document.createElement('div');
-    row.className = 'row';
-    const name = document.createElement('span');
-    name.textContent = w.title;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'del';
-    btn.textContent = 'حذف';
-    btn.addEventListener('click', () => deleteWork(w));
-    row.appendChild(name);
-    row.appendChild(btn);
-    list.appendChild(row);
-  });
-}
-
-async function deleteWork(w) {
-  if (!confirm('«' + w.title + '» حذف شود؟')) return;
-  setBusy(true);
-  try {
-    await removeWork(w);
-    works = works.filter(x => x.id !== w.id);
-    renderGallery();
-    refreshPanel();
-    alert('اثر حذف شد. چند دقیقه بعد از صفحه اصلی هم پاک می‌شود.');
-  } catch (err) {
-    alert('✖ ' + err.message);
-    handleAuthError(err);
-  } finally {
-    setBusy(false);
-  }
-}
-
-function setBusy(v) {
-  isBusy = v;
-  syncButtons();
-}
-
-function handleAuthError(err) {
-  if (err.status === 401) {
-    setToken('');
-    refreshPanel();
-  }
-}
-
-function setStatus(el, msg, isErr) {
-  el.textContent = msg;
-  el.classList.toggle('err', !!isErr);
-}
-
-/* ---------- ذخیره کلید (یک بار) ---------- */
-$('btnToken').addEventListener('click', async () => {
-  const v = $('inpToken').value.trim();
-  const st = $('stToken');
-  if (!v) return setStatus(st, 'کلید را وارد کنید.', true);
-
-  setToken(v);
-  setBusy(true);
-  setStatus(st, 'در حال بررسی اتصال...');
-  try {
-    const r = await gh('', {}, '?ref=' + CONFIG.branch);
-    if (!r.ok) {
-      setToken('');
-      setStatus(st, r.status === 404
-        ? '✖ ریپو پیدا نشد یا کلید به آن دسترسی ندارد.'
-        : '✖ ' + (await fail(r)).message, true);
-      return;
-    }
-    $('inpToken').value = '';
-    setStatus(st, '');
-    refreshPanel();
-  } catch (err) {
-    setToken('');
-    setStatus(st, '✖ اتصال به گیت‌هاب برقرار نشد.', true);
-  } finally {
-    setBusy(false);
-  }
-});
-
-$('forgetToken').addEventListener('click', () => {
-  if (!confirm('کلید از این مرورگر حذف شود؟')) return;
-  setToken('');
-  refreshPanel();
-});
-
-/* ---------- افزودن اثر ---------- */
-$('inpFile').addEventListener('change', () => {
-  const f = $('inpFile').files[0];
-  if (!f) return;
-  $('previewImg').src = URL.createObjectURL(f);
-  $('previewBox').hidden = false;
-});
-
-$('formWork').addEventListener('submit', async e => {
-  e.preventDefault();
-  const st = $('stWork');
-  const title = $('inpTitle').value.trim();
-  const desc = $('inpDesc').value.trim();
-  const file = $('inpFile').files[0];
-
-  if (!getToken()) return refreshPanel();
-  if (works.length >= CONFIG.maxWorks) return setStatus(st, 'به حداکثر ' + CONFIG.maxWorks + ' اثر رسیده‌اید.', true);
-  if (!title) return setStatus(st, 'عنوان اثر را وارد کنید.', true);
-  if (!file) return setStatus(st, 'یک عکس انتخاب کنید.', true);
-
-  setBusy(true);
-  try {
-    setStatus(st, 'در حال آماده‌سازی تصویر...');
-    const blob = await prepareImage(file, WORK_STEPS, LIMIT);
-    const kb = Math.round(blob.size / 1024);
-
-    const work = await publishWork(title, desc, blob);
-    work.preview = URL.createObjectURL(blob);
-    works.unshift(work);
-
-    e.target.reset();
-    $('previewBox').hidden = true;
-    renderGallery();
-    refreshPanel();
-    setStatus(st, '✔ اثر ثبت شد (حجم تصویر: ' + kb + ' کیلوبایت). تا یک دقیقه دیگر در صفحه اصلی هم دیده می‌شود.');
-  } catch (err) {
-    setStatus(st, '✖ ' + err.message, true);
-    handleAuthError(err);
-  } finally {
-    setBusy(false);
-  }
-});
-
-/* ---------- عکس هنرمند ---------- */
-$('formArtist').addEventListener('submit', async e => {
-  e.preventDefault();
-  const st = $('stArtist');
-  const file = $('inpArtist').files[0];
-  if (!file) return;
-
-  setBusy(true);
-  try {
-    setStatus(st, 'در حال آماده‌سازی تصویر...');
-    const blob = await prepareImage(file, ARTIST_STEPS, LIMIT);
-    setStatus(st, 'در حال ارسال...');
-    await setArtistPhoto(blob);
-    e.target.reset();
-    showArtist();
-    setStatus(st, '✔ عکس هنرمند تغییر کرد. تا یک دقیقه دیگر در صفحه اصلی دیده می‌شود.');
-  } catch (err) {
-    setStatus(st, '✖ ' + err.message, true);
-    handleAuthError(err);
-  } finally {
-    setBusy(false);
-  }
-});
-
-/* ---------- شروع ---------- */
-(async function init() {
-  await loadWorks();
-  showArtist();
-  if (isLoggedIn()) openPanel();
-})();
+load();
 </script>
 </body>
 </html>
