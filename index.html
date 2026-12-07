@@ -335,6 +335,231 @@ function renderGallery(err){
     card.className = 'card';
     card.style.setProperty('--delay', Math.min(i,8) * 60 + 'ms');
     card.setAttribute('role','button');
+<script>
+const BRANCH = 'main';
+const MAX = 50;
+const OWNER = location.hostname.split('.')[0];
+const repoPart = location.pathname.split('/').filter(Boolean)[0];
+const REPO = repoPart || (OWNER + '.github.io');
+const IMG = /\.(jpe?g|png|webp|gif|avif)$/i;
+const SKIP = /^(favicon|apple-touch-icon|og-image|icon|logo)\./i;
+const PORTRAIT_RE = /^(artist|me|self|portrait|profile)\./i;
+const CACHE_KEY = 'gallery_cache_v3';
+const NO_PORTRAIT_KEY = 'no_portrait_until';
+
+const $ = id => document.getElementById(id);
+let works = [];
+let current = 0;
+let rendered = false;
+
+function enc(p){return String(p).split('/').map(encodeURIComponent).join('/')}
+
+/* ---------- کش ---------- */
+function loadCache(){
+  try{
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if(!raw) return null;
+    const c = JSON.parse(raw);
+    if(!c || !Array.isArray(c.works) || !c.works.length) return null;
+    return c;
+  }catch(e){return null}
+}
+function saveCache(r){
+  try{
+    sessionStorage.setItem(CACHE_KEY,JSON.stringify({
+      works:r.works||[],
+      portrait:r.portrait||null
+    }));
+  }catch(e){}
+}
+
+/* ---------- خواندن فهرست از GitHub ---------- */
+function parseFiles(files){
+  let portrait = null;
+  const items = [];
+  for(let i=0;i<files.length;i++){
+    const f = files[i];
+    if(f.type !== 'file' || !IMG.test(f.name) || SKIP.test(f.name)) continue;
+    if(PORTRAIT_RE.test(f.name)){ portrait = f.name; continue; }
+    const base = f.name.replace(/\.[^.]+$/,'');
+    const parts = base.split('__');
+    const title = (parts[0]||'').replace(/^\d+\s*[-_.]?\s*/,'').trim() || 'اثر';
+    const m = f.name.match(/^(\d+)/);
+    const rank = m ? parseInt(m[1],10) : Number.MAX_SAFE_INTEGER;
+    items.push({title:title,image:f.name,rank:rank});
+  }
+  items.sort((a,b)=>a.rank-b.rank || a.image.localeCompare(b.image));
+  return {
+    works: items.slice(0,MAX).map(w=>({title:w.title,image:w.image})),
+    portrait: portrait
+  };
+}
+
+async function fetchFromGitHub(){
+  const url = 'https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents?ref='+BRANCH+'&t='+Date.now();
+  const r = await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok) throw new Error(r.status === 404 ? 'ریپو یا شاخه پیدا نشد' : 'خطای شبکه ('+r.status+')');
+  return parseFiles(await r.json());
+}
+
+/* ---------- جستجو مستقیم عکس هنرمند ---------- */
+function checkImage(src){
+  return new Promise(resolve => {
+    const img = new Image();
+    const timer = setTimeout(()=>resolve(false), 4000);
+    img.onload = () => { clearTimeout(timer); resolve(true); };
+    img.onerror = () => { clearTimeout(timer); resolve(false); };
+    img.src = enc(src);
+  });
+}
+
+async function findPortraitFile(){
+  try{
+    const until = sessionStorage.getItem(NO_PORTRAIT_KEY);
+    if(until && Date.now() < parseInt(until,10)) return null;
+  }catch(e){}
+
+  const names = [
+    'artist.jpg','artist.jpeg','artist.png','artist.webp',
+    'artist.JPG','artist.JPEG','artist.PNG','artist.WEBP',
+    'Artist.jpg','Artist.png'
+  ];
+  const results = await Promise.all(names.map(n => checkImage(n).then(ok => ok ? n : null)));
+  const found = results.find(x => x) || null;
+  if(!found){
+    try{ sessionStorage.setItem(NO_PORTRAIT_KEY, String(Date.now() + 5*60*1000)); }catch(e){}
+  } else {
+    try{ sessionStorage.removeItem(NO_PORTRAIT_KEY); }catch(e){}
+  }
+  return found;
+}
+
+/* ---------- تعیین فهرست و عکس هنرمند ---------- */
+async function fetchAll(){
+  let works = [];
+  let portrait = null;
+  let gotWorksFromJson = false;
+
+  // ۱) فهرست آماده
+  try{
+    const r = await fetch('data/works.json?v='+Date.now(),{cache:'no-store'});
+    if(r.ok){
+      const d = await r.json();
+      if(d && Array.isArray(d.works) && d.works.length){
+        works = d.works;
+        gotWorksFromJson = true;
+      }
+      if(d && typeof d.portrait === 'string' && d.portrait){
+        portrait = d.portrait;
+      }
+    }
+  }catch(e){}
+
+  // ۲) اگر عکس هنرمند یا فهرست کم بود، از گیت‌هاب بپرس
+  if(!portrait || !gotWorksFromJson){
+    try{
+      const gh = await fetchFromGitHub();
+      if(!gotWorksFromJson && gh.works.length) works = gh.works;
+      if(!portrait && gh.portrait) portrait = gh.portrait;
+    }catch(e){}
+  }
+
+  // ۳) آخرین راه‌حل: جستجوی مستقیم فایل عکس هنرمند
+  if(!portrait){
+    portrait = await findPortraitFile();
+  }
+
+  return {works, portrait};
+}
+
+/* ---------- نمایش ---------- */
+function sameWorks(a,b){
+  if(a.length !== b.length) return false;
+  for(let i=0;i<a.length;i++) if(a[i].image !== b[i].image) return false;
+  return true;
+}
+
+async function refresh(){
+  try{
+    const r = await fetchAll();
+    const hasAny = r.works.length || r.portrait;
+    if(!rendered){
+      works = r.works; saveCache(r);
+      renderPortrait(r.portrait); renderGallery();
+      rendered = true;
+    } else if(hasAny && (!sameWorks(works,r.works) || r.portrait !== (window.__lastPortrait||null))){
+      works = r.works; saveCache(r);
+      renderPortrait(r.portrait); renderGallery();
+    }
+    window.__lastPortrait = r.portrait || null;
+  }catch(err){
+    if(!rendered){
+      works = [];
+      renderPortrait(null);
+      renderGallery(err.message);
+      rendered = true;
+    }
+  }
+}
+
+function renderPortrait(file){
+  window.__lastPortrait = file || null;
+  const box = $('portrait');
+  box.textContent = '';
+  if(!file){
+    const s = document.createElement('span');
+    s.textContent = 'عکس هنرمند';
+    box.appendChild(s);
+    return;
+  }
+  const img = new Image();
+  img.alt = 'ایرج دلاوری';
+  img.onerror = function(){
+    // سعی کن اسم‌های دیگر را امتحان کنی
+    try{ sessionStorage.removeItem(CACHE_KEY); }catch(e){}
+    try{ sessionStorage.removeItem(NO_PORTRAIT_KEY); }catch(e){}
+    box.textContent = '';
+    const s = document.createElement('span');
+    s.textContent = 'عکس هنرمند';
+    box.appendChild(s);
+  };
+  img.src = enc(file);
+  box.appendChild(img);
+}
+
+let observer = null;
+function getObserver(){
+  if(observer) return observer;
+  if(!('IntersectionObserver' in window)) return null;
+  observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('in-view');
+        observer.unobserve(e.target);
+      }
+    });
+  },{rootMargin:'180px 0px'});
+  return observer;
+}
+
+function renderGallery(err){
+  const grid = $('grid');
+  grid.textContent = '';
+  if(observer){observer.disconnect(); observer = null;}
+  if(!works.length){
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = err ? ('نمایش گالری ممکن نشد: ' + err) : 'هنوز عکسی در گالری نیست.';
+    grid.appendChild(p);
+    return;
+  }
+  const io = getObserver();
+
+  works.forEach(function(w,i){
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--delay', Math.min(i,8) * 60 + 'ms');
+    card.setAttribute('role','button');
     card.setAttribute('tabindex','0');
     card.setAttribute('aria-label','مشاهده اثر ' + (i+1));
 
@@ -357,9 +582,7 @@ function renderGallery(err){
       wrap.classList.add('loaded');
       card.classList.add('loaded');
     };
-    img.onerror = function(){
-      card.style.display = 'none';
-    };
+    img.onerror = function(){ card.style.display = 'none'; };
     img.src = enc(w.image);
 
     wrap.appendChild(img);
@@ -379,9 +602,8 @@ function renderGallery(err){
   });
 }
 
-/* Lightbox */
+/* ---------- Lightbox ---------- */
 const lb = $('lb');
-
 function openLb(i){
   current = i;
   showLb();
@@ -402,7 +624,6 @@ function step(d){
   current = (current + d + works.length) % works.length;
   showLb();
 }
-
 lb.addEventListener('click', function(e){
   if(e.target === lb || e.target.id === 'lbClose') closeLb();
 });
@@ -423,11 +644,13 @@ lb.addEventListener('touchend', function(e){
   if(Math.abs(d) > 50) step(d > 0 ? -1 : 1);
 },{passive:true});
 
-/* شروع: اول از کش، بعد تازه‌سازی */
+/* ---------- شروع ---------- */
 (function init(){
   const c = loadCache();
   if(c){
-    works = c.works; renderPortrait(c.portrait); renderGallery();
+    works = c.works;
+    renderPortrait(c.portrait);
+    renderGallery();
     rendered = true;
   }
   refresh();
